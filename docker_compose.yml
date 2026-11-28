@@ -1,0 +1,103 @@
+version: '3.8'
+
+networks:
+  backend:
+    driver: overlay
+    driver_opts:
+      encrypted: "true"
+
+  data:
+    driver: overlay
+    internal: true
+    driver_opts:
+      encrypted: "true"
+
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+
+    environment:
+      BACKEND: "https://app:5000"
+
+      # TLS
+      SSL_PORT: "8443"
+      SSL_PROTOCOLS: "TLSv1.2 TLSv1.3"
+
+      # ModSecurity i OWASP CRS
+      MODSEC_RULE_ENGINE: "On"
+      MODSEC_REQ_BODY_ACCESS: "On"
+      BLOCKING_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+
+      # Ochrona przed DoS
+      CLIENT_BODY_TIMEOUT: "10s"
+      KEEPALIVE_TIMEOUT: "10s"
+
+      # Logi dla OSSEC
+      LOGLEVEL: "info"
+      ACCESSLOG: "/var/log/bekom-waf/access.log"
+      ERRORLOG: "/var/log/bekom-waf/error.log"
+
+      MODSEC_AUDIT_ENGINE: "RelevantOnly"
+      MODSEC_AUDIT_LOG_FORMAT: "JSON"
+      MODSEC_AUDIT_LOG_TYPE: "Serial"
+      MODSEC_AUDIT_LOG: "/var/log/bekom-waf/modsec_audit.log"
+
+    ports:
+      - target: 8443
+        published: 8443
+        protocol: tcp
+        mode: host
+
+    configs:
+      - source: waf_rules
+        target: /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
+
+      - source: nginx_limits
+        target: /etc/nginx/conf.d/bekom-limits.conf
+
+    volumes:
+      - /var/log/bekom-waf:/var/log/bekom-waf
+
+    networks:
+      - backend
+
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.role == app
+
+  app:
+    image: alpine:latest
+    command: sleep infinity
+
+    networks:
+      - backend
+      - data
+
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.role == app
+
+  db:
+    image: alpine:latest
+    command: sleep infinity
+
+    networks:
+      - data
+
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.role == db
+
+configs:
+  waf_rules:
+    file: ./waf/custom-rules.conf
+
+  nginx_limits:
+    file: ./waf/nginx-limits.conf
