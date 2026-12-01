@@ -22,6 +22,12 @@ services:
       # TLS
       SSL_PORT: "8443"
       SSL_PROTOCOLS: "TLSv1.2 TLSv1.3"
+      
+      # TLS WAF - Flask
+      PROXY_SSL: "on"
+      PROXY_SSL_VERIFY: "on"
+      PROXY_SSL_CA_CERT_FILE: "/etc/nginx/bekom-ca.crt"
+      PROXY_SSL_SERVER_NAME: "on"
 
       # ModSecurity i OWASP CRS
       MODSEC_RULE_ENGINE: "On"
