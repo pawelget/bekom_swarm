@@ -120,8 +120,7 @@ Tylko dla nowego klastra (`inactive`) wykonać poniższą inicjalizację. Zachow
 
 ```bash
 MANAGER_IP=192.168.56.105
-docker swarm init --advertise-addr "$MANAGER_IP" \
-  --default-addr-pool 10.20.0.0/16 --default-addr-pool-mask-length 24
+docker swarm init --advertise-addr "$MANAGER_IP"
 ```
 
 Podstawić rzeczywisty adres VM1. Puli nie można zmienić w istniejącym klastrze przez ponowne wykonanie `init`. Nie inicjalizować działającego Swarma ponownie.
