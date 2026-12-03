@@ -217,17 +217,10 @@ openssl x509 -in pki/waf.crt -noout -ext subjectAltName
 Na VM1 z katalogu projektu:
 
 ```bash
-docker pull owasp/modsecurity-crs:nginx
 docker build -t bekom-app:1.0 ./bekom-app-main
 ```
 
 Dockerfile buduje obraz Python 3.12 z zależnościami Flask, Gunicorn i psycopg z `requirements.txt`. Uruchamia Gunicorn na HTTPS 5000 z certyfikatem i kluczem dostarczonymi przez Secrets. Nie trzeba instalować Pythona ani Flask na hoście w celu uruchomienia aplikacji. Python na hoście jest używany jedynie przez skrypt przygotowujący.
-
-Na VM2:
-
-```bash
-docker pull postgres:17-alpine
-```
 
 PostgreSQL nie potrzebuje własnego Dockerfile. Oficjalny obraz inicjalizuje bazę `bekom_db` i tabelę `messages`, tworzy konto `bekom_app` z ograniczonymi uprawnieniami i wykorzystuje nasze pliki konfiguracyjne. Polecenie startowe w Compose kopiuje certyfikaty do katalogu PostgreSQL, ustawia właściciela `postgres` i uprawnienia `600` klucza. Baza używa nazwanego wolumenu `bekom_pg_data` na VM2. Inicjalizacja SQL następuje wyłącznie przy pustym katalogu danych.
 
